@@ -68,7 +68,8 @@ public class SecurityConfiguration {
             "/status/**",
             "/usuario/**", 
             "/vendedor/**",
-            "/venda/**"
+            "/venda/**",
+            "/usuario/cadastrar"
         };
 
     @Bean

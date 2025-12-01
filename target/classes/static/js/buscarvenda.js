@@ -28,7 +28,7 @@ async function searchVenda() {
     if (dataFim) params.append('dataFinal', dataFim);
 
     try {
-        const response = await fetch(`http://localhost:8080/venda/buscar?${params.toString()}`, {
+        const response = await fetch(`http://localhost:8081/venda/buscar?${params.toString()}`, {
             method: 'GET',
             headers: {
                 'Authorization': `Bearer ${token}`,
@@ -41,6 +41,7 @@ async function searchVenda() {
         }
 
         const vendas = await response.json();
+        // populateResultsTable(vendas.slice(0, 10));
         populateResultsTable(vendas);
     } catch (error) {
         console.error(error);
@@ -94,7 +95,7 @@ function renderPage() {
 
 function changePage(direction) {
     const totalPages = Math.ceil(vendasPaginados.length / itemsPerPage);
-    currentPage += direction;
+    currentPage += 1;
 
     if (currentPage < 1) currentPage = 1;
     if (currentPage > totalPages) currentPage = totalPages;
@@ -120,7 +121,7 @@ async function editvenda(codigo) {
     const token = localStorage.getItem('token');
 
     try {
-        const response = await fetch(`http://localhost:8080/venda/${codigo}`, {
+        const response = await fetch(`http://localhost:8081/venda/${codigo}`, {
             method: 'GET',
             headers: {
                 'Authorization': `Bearer ${token}`,

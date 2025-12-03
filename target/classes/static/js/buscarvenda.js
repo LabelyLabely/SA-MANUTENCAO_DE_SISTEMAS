@@ -11,7 +11,7 @@ function confirmLogout(event) {
     }
 }
 
-async function searchVenda() {
+async function searchVenda(fromSort = false) {
     const codigo = document.getElementById('codigo').value.trim();
     const cliente = document.getElementById('cliente').value.trim();
     const pedido = document.getElementById('pedido').value.trim();
@@ -42,17 +42,59 @@ async function searchVenda() {
 
         const vendas = await response.json();
         // populateResultsTable(vendas.slice(0, 10));
-        populateResultsTable(vendas);
+        if (!fromSort) {
+            vendasPaginados = vendas;
+        } else {
+            vendasPaginados = applySort(vendasPaginados);
+        }
+
+        vendasPaginados = applySort(vendasPaginados);
+        currentPage = 1;
+        renderPage();
+
     } catch (error) {
         console.error(error);
         M.toast({ html: `Erro ao buscar vendas: ${error.message}`, classes: 'red' });
     }
 }
 
-function populateResultsTable(vendas) {
+/*function populateResultsTable(vendas) {
     vendasPaginados = vendas;
     currentPage = 1;
     renderPage();
+}*/
+function applySort(vendas) {
+    const sort = window.sortConfig();
+    if (!sort.column) return vendas;
+
+    return vendas.sort((a, b) => {
+        let valueA, valueB;
+
+        switch (sort.column) {
+            case "venda":
+                valueA = a.id;
+                valueB = b.id;
+                break;
+            case "pedido":
+                valueA = a.pedido?.id || 0;
+                valueB = b.pedido?.id || 0;
+                break;
+            case "cliente":
+                valueA = a.cliente?.nome?.toLowerCase() || "";
+                valueB = b.cliente?.nome?.toLowerCase() || "";
+                break;
+            case "valor":
+                valueA = a.valorTotal || 0;
+                valueB = b.valorTotal || 0;
+                break;
+        }
+
+        if (sort.direction === "asc") {
+            return valueA > valueB ? 1 : -1;
+        } else {
+            return valueA < valueB ? 1 : -1;
+        }
+    });
 }
 
 function renderPage() {
@@ -75,14 +117,19 @@ function renderPage() {
             <td>${venda.pedido?.id || '-'}</td>
             <td>${venda.cliente?.nome || '-'}</td>
             <td>R$ ${venda.valorTotal?.toFixed(2) || '0.00'}</td>
-            <td>
-                <button class="action-button" onclick="editvenda('${venda.id}')">
-                    <span class="material-icons">edit</span>
-                </button>
-                <button class="action-button" onclick="confirmDelete('${venda.id}')">
-                    <span class="material-icons">delete</span>
-                </button>
-            </td>
+<td>
+    <button class="action-button" onclick="editvenda('${venda.id}')">
+        <span class="material-icons">edit</span>
+    </button>
+
+    <button class="action-button" onclick="duplicateVenda('${venda.id}')">
+        <span class="material-icons">content_copy</span>
+    </button>
+
+    <button class="action-button" onclick="confirmDelete('${venda.id}')">
+        <span class="material-icons">delete</span>
+    </button>
+</td>
         `;
         tbody.appendChild(row);
     });
@@ -95,7 +142,8 @@ function renderPage() {
 
 function changePage(direction) {
     const totalPages = Math.ceil(vendasPaginados.length / itemsPerPage);
-    currentPage += 1;
+    //currentPage += 1;
+    currentPage += direction;
 
     if (currentPage < 1) currentPage = 1;
     if (currentPage > totalPages) currentPage = totalPages;
@@ -167,5 +215,55 @@ async function confirmDelete(codigo) {
     } catch (error) {
         console.error("Erro ao excluir a venda:", error);
         M.toast({ html: `Erro inesperado ao tentar excluir a venda.`, classes: 'red' });
+    }
+    
+}
+async function duplicateVenda(id) {
+    const confirmed = confirm("Deseja duplicar esta venda?");
+    if (!confirmed) return;
+
+    const token = localStorage.getItem('token');
+
+    try {
+        const response = await fetch(`http://localhost:8081/venda/${id}`, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+
+        if (!response.ok) {
+            M.toast({ html: 'Erro ao buscar a venda original.', classes: 'red' });
+            return;
+        }
+
+        const vendaOriginal = await response.json();
+
+        delete vendaOriginal.id;
+
+        if (vendaOriginal.pedido) {
+            delete vendaOriginal.pedido.id;
+        }
+
+        const createResponse = await fetch(`http://localhost:8081/venda`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(vendaOriginal)
+        });
+
+        if (!createResponse.ok) {
+            M.toast({ html: 'Erro ao duplicar a venda.', classes: 'red' });
+            return;
+        }
+
+        M.toast({ html: 'Venda duplicada com sucesso!', classes: 'green' });
+        searchVenda(); 
+    } catch (error) {
+        console.error(error);
+        M.toast({ html: 'Erro inesperado ao duplicar a venda.', classes: 'red' });
     }
 }

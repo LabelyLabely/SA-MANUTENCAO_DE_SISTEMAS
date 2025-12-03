@@ -1,0 +1,12 @@
+
+
+fix: Corrigido acesso ao DB (application.properties), fetch hardcoded com porta 8080 que já estava em uso foi para 8081, SecurityConfiguration liberado (/usuario/cadastrar).
+
+O que foi alterado hoje 01/12
+* Ajustado no buscarvenda.js a linha 44. retirado o slice(0,10). - chamado 506
+
+* Incluso o botão de cópia, e criada a função duplicateVenda() no buscarvenda.js chamado 508
+
+* Ajustado no cadastrovenda.html o input da linha 97 estava chamando um id inválido, alterado "nome" para "nomeproduto" que seria o id correto que esta no cadastrovenda.js. Feito ajuste também no cadastrovenda.js a linha 59 estava chamando '/produto/buscaridd', 'nome-suggestions', alterado para chamada correta que seria '/produto/buscar', 'nomeproduto-suggestions' - chamado 505
+
+*Incluso a função sortTable / updateArrows no buscarvenda.js e ajustado HTML de buscarvenda.html. - chamado 507  

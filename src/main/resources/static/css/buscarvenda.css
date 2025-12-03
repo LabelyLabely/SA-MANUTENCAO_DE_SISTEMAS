@@ -175,3 +175,12 @@ td button:active {
     border-radius: 10px;
     color: #000;
 }
+th.sortable {
+    cursor: pointer;
+    user-select: none;
+}
+th .arrow {
+    font-size: 14px;
+    margin-left: 4px;
+    opacity: 0.6;
+}

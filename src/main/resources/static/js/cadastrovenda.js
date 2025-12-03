@@ -56,7 +56,8 @@ function registrarEventos() {
 
 function configurarAutocompletes() {
   setupClienteAutocomplete('cliente', '../cliente/buscar', 'cliente-suggestions', 'nome');
-  setupProdutoAutocomplete('nomeproduto', '../produto/buscaridd', 'nome-suggestions', 'nome');
+  //setupProdutoAutocomplete('nomeproduto', '../produto/buscaridd', 'nome-suggestions', 'nome');
+  setupProdutoAutocomplete('nomeproduto', '../produto/buscar', 'nomeproduto-suggestions', 'nome');
   setupVendedorAutocomplete('vendedor', '../vendedor/buscar', 'vendedor-suggestions', 'nome');
   setupPedidoAutocomplete('pedido', '../pedido/buscar', 'pedido-suggestions', 'id');
 }

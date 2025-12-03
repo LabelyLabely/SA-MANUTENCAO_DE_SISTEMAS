@@ -58,19 +58,27 @@
 			<button class="btn waves-effect waves-light" type="button" onclick="window.location.href='cadastrovenda'">Cadastrar Venda</button>
         </div>
         <table id="resultsTable">
-			<thead>
-				<tr>
-					<th>Venda</th>
-                    <th>Pedido</th>
-					<th>Cliente</th>
-					<th>Valor</th>
-					<th>Ações</th>
-				</tr>
-			</thead>
-			<tbody>
-				<!-- Resultados da pesquisa serão inseridos aqui -->
-			</tbody>
-		</table>
+            <thead>
+                <tr>
+                    <th class="sortable" data-column="venda" onclick="sortTable('venda')">Venda
+                        <span class="arrow" id="arrow-venda">▲▼</span>
+                    </th>
+                    <th class="sortable" data-column="pedido" onclick="sortTable('pedido')">Pedido
+                        <span class="arrow" id="arrow-pedido">▲▼</span>
+                    </th>
+                    <th class="sortable" data-column="cliente" onclick="sortTable('cliente')">Cliente
+                        <span class="arrow" id="arrow-cliente">▲▼</span>
+                    </th>
+                    <th class="sortable" data-column="valor" onclick="sortTable('valor')">Valor
+                        <span class="arrow" id="arrow-valor">▲▼</span>
+                    </th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Resultados da pesquisa serão inseridos aqui -->
+            </tbody>
+        </table>
         <div class="pagination">
             <button id="prevButton" onclick="changePage(-1)" disabled>Anterior</button>
             <span id="pageInfo">Página 1</span>
@@ -78,6 +86,46 @@
         </div>
     </div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+    <script>
+        let currentSortColumn = null;
+        let currentSortDirection = 'asc';
+
+        function sortTable(column) {
+            if (currentSortColumn === column) {
+                currentSortDirection = currentSortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSortColumn = column;
+                currentSortDirection = 'asc';
+            }
+
+            updateArrows();
+            searchVenda(true); // chama a busca novamente, mas sinalizando que quer ordenar
+        }
+
+        function updateArrows() {
+            const arrows = {
+                venda: document.getElementById('arrow-venda'),
+                pedido: document.getElementById('arrow-pedido'),
+                cliente: document.getElementById('arrow-cliente'),
+                valor: document.getElementById('arrow-valor')
+            };
+
+            Object.keys(arrows).forEach(key => {
+                arrows[key].textContent = "▲▼";
+            });
+
+            if (currentSortColumn) {
+                const arrow = arrows[currentSortColumn];
+                arrow.textContent = currentSortDirection === 'asc' ? "▲" : "▼";
+            }
+        }
+
+        // Expor variáveis globalmente para o buscarvenda.js
+        window.sortConfig = () => ({
+            column: currentSortColumn,
+            direction: currentSortDirection
+        });
+    </script>
     <script src="/js/buscarvenda.js"></script>
 </body>
 </html>
